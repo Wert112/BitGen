@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const root=__dirname;const srv=http.createServer((q,r)=>{const p=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200);r.end(d)})});
+(async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1920,height:1080}});await pg.goto(`http://localhost:${srv.address().port}/index.html?export=1`);await pg.evaluate(()=>window.ready);
+const res=await pg.evaluate(()=>{const out=[];for(let t=1;t<62;t+=2.5){const a=performance.now();frame(t,1);const b=performance.now();document.getElementById('c').toDataURL('image/jpeg',.93);out.push(`${t}:${(b-a)|0}/${(performance.now()-b)|0}`)}return out.join(' ')});console.log(res);await b.close();srv.close()})();
