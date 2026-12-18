@@ -15,7 +15,7 @@ body{margin:0;background:#000}canvas{display:block}
 </style></head><body><canvas id="c" width="1920" height="1080"></canvas>
 <script>
 'use strict';
-const W=1920,H=1080,PI=Math.PI,TAU=PI*2;const C=document.getElementById('c'),g=C.getContext('2d');
+const W=1920,H=1080,PI=Math.PI,TAU=PI*2;const lerp=(a,b,t)=>a+(b-a)*t;const C=document.getElementById('c'),g=C.getContext('2d');
 const INK='#171514',RED='#ff3d24',BLUE='#2f46ff',PAPER='#efe8da',CREAM='#fbf6ec';
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -147,6 +147,109 @@ F.C=()=>{const S=8,w=W/S,h=H/S;const c=document.createElement('canvas');c.width=
  const pt=(s,X,Y,sz,col,sh='#222034',al='left')=>{g.font=`${sz}px P`;g.textAlign=al;g.fillStyle=sh;g.fillText(s,X+8,Y+8);g.fillStyle=col;g.fillText(s,X,Y)};
  pt('SCORE 009999',60,90,40,'#fff');pt('♥♥♥',W-60,90,40,'#ff5fa8','#222034','right');
  pt('САНДАЛИ',W-100,330,110,'#fbf236','#222034','right');pt('С НОСКАМИ',W-100,470,80,'#fff','#222034','right');pt('+1 UP',900,560,40,'#ff5fa8');};
+
+// ---------- more poster frames ----------
+function base(n,label,col=PAPER){g.fillStyle=col;g.fillRect(-400,-300,W+800,H+600);g.save();g.globalCompositeOperation='multiply';g.fillStyle=g.createPattern(PT,'repeat');g.fillRect(-400,-300,W+800,H+600);g.restore();chrome(n,label)}
+function grain(seed){const R=rng(seed);g.globalAlpha=.06;for(let i=0;i<5000;i++){g.fillStyle=R()<.5?'#000':'#fff';g.fillRect(R()*W,R()*H,2,2)}g.globalAlpha=1}
+function mul(){g.globalCompositeOperation='multiply'}function src(){g.globalCompositeOperation='source-over'}
+function sockShape(x,y,s,rot){g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);const P=()=>{g.beginPath();g.moveTo(0,0);g.lineTo(0,-560);g.lineTo(260,-560);g.lineTo(260,-230);g.bezierCurveTo(360,-190,560,-160,700,-120);g.bezierCurveTo(800,-90,800,0,740,0);g.closePath()};
+ P();g.fillStyle=CREAM;g.fill();g.save();P();g.clip();htRect(-40,-600,860,640,RED,14,(u,v)=>(u>.6?(u-.6)*2.4:0)+(v>.85?(v-.85)*4:0));[[-560,-520,RED],[-520,-485,BLUE],[-485,-450,RED]].forEach(([a,b,c])=>{g.fillStyle=c;g.fillRect(-10,a,300,b-a)});g.restore();P();g.strokeStyle=INK;g.lineWidth=11;g.stroke();g.restore()}
+// A5 phone -> Hogwarts
+F.A5=()=>{base(4,'ФУНКЦИЯ 03 — СВЯЗЬ');
+ // castle blue rising
+ mul();g.fillStyle=BLUE;const by=H-110;[[980,520,90],[1080,380,120],[1210,600,130],[1350,450,110],[1470,560,90],[1580,400,120],[1700,500,100]].map(([x,h,w])=>[x,h*.42+60,w]).forEach(([x,h,w])=>{g.fillRect(x,by-h,w,h);g.beginPath();g.moveTo(x-12,by-h);g.lineTo(x+w/2,by-h-w*1.2);g.lineTo(x+w+12,by-h);g.fill()});g.fillRect(940,by-150,900,150);
+ src();g.fillStyle=PAPER;[[1110,by-210],[1250,by-250],[1390,by-200],[1620,by-210],[1260,by-110],[1500,by-100]].forEach(([x,y])=>{rr(x,y,26,44,13);g.fill()});
+ htDisk(1700,640,70,RED,9);
+ sockShape(220,820,.95,-.42);
+ // signal arcs + ДЗЫНЬ
+ mul();g.strokeStyle=RED;g.lineCap='round';for(let k=0;k<4;k++){g.lineWidth=16-k*3;g.beginPath();g.arc(330,340,120+k*90,-1.1,.15);g.stroke()}
+ [['ДЗЫНЬ',520,250,-.3],['ДЗЫНЬ',640,420,-.12],['ДЗЫНЬ',560,560,.08]].forEach(([t,x,y,r])=>txt(t,x,y,'700 64px O',RED,'left',1,r));
+ txt('А НОСКИ',W-90,330,'700 180px O',INK,'right');txt('ПОЗВОНИТЬ',W-90,500,'700 160px O',RED,'right');txt('ПРЯМО В',W-90,610,'700 100px O',INK,'right');
+ txt('ХОГВАРТС',W/2,H-140,'700 300px O',INK,'center',1.25);grain(11)};
+// A6 pixel camera
+F.A6=()=>{base(5,'ФУНКЦИЯ 04 — КАМЕРА');const bmp=['....RR....','....RR....','.WWWB.....','.WRRB.....','.WWWB.....','.WWW..R.R.','.WWWWRWRWW','.WWWWWWWWW','KKKKKKKKKK','..........'];
+ const gx=1000,gy=230,cs=62;mul();g.strokeStyle=INK;g.lineWidth=2;for(let i=0;i<=10;i++){g.beginPath();g.moveTo(gx+i*cs,gy);g.lineTo(gx+i*cs,gy+cs*10);g.moveTo(gx,gy+i*cs);g.lineTo(gx+cs*10,gy+i*cs);g.stroke()}
+ let n=0;for(let j=0;j<10;j++)for(let i=0;i<10;i++){n++;if(n>74)continue;const c=bmp[j][i];const col=c==='R'?RED:c==='B'?BLUE:c==='K'?INK:c==='W'?'#d9cfbd':null;if(!col)continue;g.fillStyle=col;g.fillRect(gx+i*cs+3,gy+j*cs+3,cs-6,cs-6)}
+ g.strokeStyle=INK;g.lineWidth=8;const L=70;[[gx-40,gy-40,1,1],[gx+cs*10+40,gy-40,-1,1],[gx-40,gy+cs*10+40,1,-1],[gx+cs*10+40,gy+cs*10+40,-1,-1]].forEach(([x,y,a,b])=>{g.beginPath();g.moveTo(x,y+b*L);g.lineTo(x,y);g.lineTo(x+a*L,y);g.stroke()});
+ txt('074 / 100 PX',gx,gy+cs*10+100,'700 38px M',INK);src();g.fillStyle=RED;g.beginPath();g.arc(gx+cs*10-20,gy+cs*10+86,13,0,TAU);g.fill();mul();txt('REC',gx+cs*10-40,gy+cs*10+100,'700 38px M',RED,'right');
+ txt('ЕСТЬ',90,300,'700 130px O',INK);txt('SMART',90,450,'700 170px O',BLUE);txt('КАМЕРА',90,590,'700 140px O',INK);txt('ДО',90,760,'700 120px O',INK);txt('100',250,800,'700 330px O',RED);txt('ПИКСЕЛЕЙ',90,950,'700 110px O',INK,'left',1.2);grain(12)};
+// A7 zoom -> sea
+F.A7=()=>{base(6,'ФУНКЦИЯ 05 — ZOOM ×100');const hz=600;mul();
+ for(let k=0;k<11;k++){const y=hz+k*k*4.2+k*22;g.strokeStyle=BLUE;g.lineWidth=10-k*.5;g.beginPath();for(let x=-20;x<=W+20;x+=16)g.lineTo(x,y+Math.sin(x*.012+k*.9)*(6+k*2));g.stroke()}
+ g.save();g.beginPath();g.rect(0,0,W,hz);g.clip();htDisk(W*.62,hz+40,230,RED,16,-.2,-.7);g.restore();
+ txt('И ЧЕРЕЗ',90,300,'700 120px O',INK);
+ g.save();g.font='700 380px O';g.fillStyle=INK;g.fillText('Z',90,620);g.restore();
+ // giant O's being zoomed
+ const ow=[[560,440,170],[880,440,250]];ow.forEach(([x,y,r],k)=>{g.strokeStyle=k?RED:INK;g.lineWidth=k?70:58;g.beginPath();g.ellipse(x,y,r*.62,r,0,0,TAU);g.stroke()});
+ txt('M',1150,620,'700 380px O',INK);
+ txt('ВИДНО',W-90,330,'700 130px O',INK,'right');
+ g.font='700 250px O';g.fillStyle=BLUE;let x=880;for(const[i,ch] of [...'МОРЕ~'].entries()){g.fillText(ch,x,H-150+Math.sin(i*1.1)*30);x+=g.measureText(ch).width}
+ txt('×1 ─────────────── ×100',90,H-150,'700 34px M',INK);grain(13)};
+// A8 face id
+F.A8=()=>{F.A8body();grain(14)};F.A8body=()=>{base(7,'ФУНКЦИЯ 06 — FACE ID');const cx=1350,cy=560;
+ htRect(cx-330,cy-400,660,800,BLUE,15,(u,v)=>{const d=Math.hypot((u-.5)/.42,(v-.5)/.5);return d<1?(.25+.6*Math.max(0,u-.35)+.3*(v>.7?v-.7:0))*1.6:0},.3);
+ mul();g.fillStyle=INK;rr(cx-200,cy-120,150,40,20);g.fill();rr(cx+50,cy-120,150,40,20);g.fill();g.lineWidth=12;g.strokeStyle=INK;g.lineCap='round';g.beginPath();g.moveTo(cx,cy-60);g.lineTo(cx-30,cy+70);g.lineTo(cx+20,cy+80);g.moveTo(cx-110,cy+190);g.quadraticCurveTo(cx,cy+240,cx+110,cy+190);g.stroke();
+ g.strokeStyle=RED;g.lineWidth=10;g.beginPath();g.moveTo(cx-420,cy+20);g.lineTo(cx+420,cy+20);g.stroke();htRect(cx-420,cy-40,840,60,RED,8,(u,v)=>v,0);
+ g.strokeStyle=INK;g.lineWidth=9;const b=440,L=90;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>{g.beginPath();g.moveTo(cx+a*b,cy+c*b*1.0-c*L);g.lineTo(cx+a*b,cy+c*b);g.lineTo(cx+a*b-a*L,cy+c*b);g.stroke()});
+ ['СКАН ......... 47%','ЛИЦО ......... ДА','НОСОК ........ ДА','ВЛАДЕЛЕЦ ..... ?'].forEach((t,i)=>txt(t,90,640+i*52,'700 34px M',i===3?RED:INK));
+ txt('А FACE',90,340,'700 230px O',INK);txt('ID',760,340,'700 230px O',RED);txt('РАСПОЗНАЕТ',90,H-150,'700 150px O',INK,'left',1.15);src()};
+// A9 @ nightstand
+F.A9=()=>{base(8,'ФУНКЦИЯ 06Б — РАСПОЗНАВАНИЕ');mul();const nx=1050,ny=560;
+ g.strokeStyle=INK;g.lineWidth=12;g.fillStyle='#d9cfbd';rr(nx,ny,640,330,10);g.fill();g.stroke();g.beginPath();g.moveTo(nx,ny+150);g.lineTo(nx+640,ny+150);g.stroke();g.fillStyle=INK;g.beginPath();g.arc(nx+320,ny+80,14,0,TAU);g.arc(nx+320,ny+240,14,0,TAU);g.fill();g.fillRect(nx+30,ny+330,26,70);g.fillRect(nx+584,ny+330,26,70);
+ htRect(nx,ny,640,330,INK,12,(u,v)=>u>.7?(u-.7)*2.5:0,0);
+ txt('@',nx+320,ny-10,'700 470px O',INK,'center');
+ g.strokeStyle=BLUE;g.lineWidth=8;for(let k=0;k<3;k++){g.beginPath();for(let j=0;j<=20;j++)g.lineTo(nx+230+k*90+Math.sin(j*.7+k)*16,ny-380-j*9);g.stroke()}
+ g.strokeStyle=RED;g.lineWidth=10;const b=230,L=60,cx=nx+320,cy=ny-160;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>{g.beginPath();g.moveTo(cx+a*b,cy+c*b-c*L);g.lineTo(cx+a*b,cy+c*b);g.lineTo(cx+a*b-a*L,cy+c*b);g.stroke()});
+ g.save();g.translate(cx+250,cy+190);g.rotate(-.15);rr(-200,-60,400,110,12);g.stroke();txt('MATCH 100%',0,22,'700 50px M',RED,'center');g.restore();
+ txt('ДАЖЕ',90,320,'700 160px O',INK);txt('Г',90,560,'700 260px O',INK);txt('@',220,560,'700 260px O',RED);txt('ВНО',400,560,'700 260px O',INK);txt('НА',90,720,'700 130px O',INK);txt('ТУМБОЧКЕ',90,900,'700 170px O',BLUE);grain(15)};
+// A10 tear transition (sock poster tearing onto VS chart)
+F.A10=()=>{g.fillStyle='#1d1a17';g.fillRect(0,0,W,H);
+ // next poster underneath (blurred, smaller)
+ g.save();g.translate(W/2,H/2);g.scale(.86,.86);g.rotate(.025);g.translate(-W/2,-H/2);g.filter='blur(5px)';base(14,'СРАВНЕНИЕ');mul();txt('ЧУВАК',90,330,'700 220px O',INK);txt('КРУЧЕ',90,800,'700 280px O',RED);g.fillStyle=INK;g.fillRect(900,560,800,60);g.fillStyle=RED;g.fillRect(900,660,560,60);g.restore();g.filter='none';
+ // two torn halves of current poster
+ const tear=(side)=>{g.save();const pts=[];const R=rng(3);for(let i=0;i<=24;i++){const y=-300+i*(H+600)/24;pts.push([lerp(W*.62,W*.38,i/24)+(R()-.5)*60,y])}
+  g.translate(side*260,side*-40);g.rotate(side*.12);g.beginPath();if(side<0){g.moveTo(-400,-300);pts.forEach(p=>g.lineTo(...p));g.lineTo(-400,H+300)}else{g.moveTo(W+400,-300);pts.forEach(p=>g.lineTo(...p));g.lineTo(W+400,H+300)}g.closePath();
+  g.save();g.translate(30,40);g.fillStyle='rgba(0,0,0,.35)';g.fill();g.restore();g.save();g.clip();base(13,'ОТЗЫВ');mul();
+  // testimonial content
+  src();g.fillStyle=CREAM;rr(260,250,330,720,150);g.fill();g.strokeStyle=INK;g.lineWidth=12;g.stroke();g.save();rr(260,250,330,720,150);g.clip();g.fillStyle=RED;g.fillRect(250,250,350,60);g.fillStyle=BLUE;g.fillRect(250,310,350,40);htRect(260,250,330,720,RED,14,(u,v)=>u>.6?(u-.6)*2.3:0);g.restore();
+  g.fillStyle=INK;rr(220,420,410,120,50);g.fill();g.fillStyle=PAPER;g.beginPath();g.ellipse(360,480,46,34,0,0,TAU);g.ellipse(500,480,46,34,0,0,TAU);g.fill();g.fillStyle=INK;g.beginPath();g.arc(370,486,18,0,TAU);g.arc(510,486,18,0,TAU);g.fill();g.lineWidth=12;g.beginPath();g.arc(430,610,60,.3,PI-.3);g.stroke();
+  mul();txt('«',700,420,'700 420px O',RED);txt('Я ПОЛЬЗУЮСЬ',780,440,'700 150px O',INK);txt('И ЭТО НЕ Г@ВНО',780,620,'700 150px O',BLUE);txt('Я ЩА ДОКАЖУ»',780,850,'700 180px O',RED);
+  g.restore();g.strokeStyle='#fffaf0';g.lineWidth=14;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();g.restore()};
+ tear(-1);tear(1);grain(16)};
+// A11 isotype crowd
+F.A11=()=>{base(15,'ФУНКЦИЯ 08 — СТАТУС');mul();
+ for(let r=0;r<3;r++)for(let c=0;c<9;c++){const x=1060+c*90,y=230+r*150;const hot=(r*9+c)<17;const col=hot?BLUE:INK;g.fillStyle=col;g.beginPath();g.arc(x,y,24,0,TAU);g.fill();rr(x-30,y+34,60,100,26);g.fill();if(hot&&(r+c)%3===0){txt('!',x+30,y-20,'700 60px O',RED,'center')}}
+ g.fillStyle=RED;const hx=1250,hy=300+170*1.5;
+ txt('ТЫ',90,330,'700 200px O',INK);txt('ПОКАЗЫВАЕШЬ',90,500,'700 140px O',INK,'left',.95);txt('ДРУЗЬЯМ',90,920,'700 300px O',RED);
+ txt('РЕАКЦИЯ ДРУЗЕЙ: 17 / 27 «ВАУ»',1060,700,'700 34px M',INK);g.fillStyle=INK;g.fillRect(1060,715,780,10);g.fillStyle=RED;g.fillRect(1060,715,490,10);grain(17)};
+// A12 VS chart + ХЕРНЯ shatter
+F.A12=()=>{base(14,'СРАВНЕНИЕ — ЛАБОРАТОРИЯ');mul();
+ const rows=[['КРУТОСТЬ',1.0,.04],['СТИЛЬ',1.0,.1],['ЗАПАХ',.7,.3]];rows.forEach(([n,a,b],i)=>{const y=520+i*130;txt(n,90,y+40,'700 40px M',INK);g.fillStyle=RED;g.fillRect(420,y,700*a,44);g.fillStyle=INK;g.fillRect(420,y+52,700*b,26)});
+ txt('САНДАЛ',420,480,'700 34px M',RED);txt('КОНСОЛЬ',600,480,'700 34px M',INK);
+ // shattered console fragments
+ const R=rng(8);for(let i=0;i<26;i++){g.save();g.translate(1450+(R()-.5)*600,520+(R()-.5)*420);g.rotate(R()*TAU);g.fillStyle=R()<.3?BLUE:INK;g.beginPath();g.moveTo(0,0);g.lineTo(40+R()*80,R()*30);g.lineTo(R()*50,40+R()*70);g.closePath();g.fill();g.restore()}
+ txt('ЧУВАК, ЭТО КРУЧЕ',90,320,'700 150px O',INK);txt('ГЕЙБА',W-90,320,'700 150px O',BLUE,'right');
+ g.save();g.translate(1300,800);g.rotate(-.14);txt('ХЕРНЯ',0,0,'330px D',RED,'center');g.restore();
+ txt('STEAM DECK — ОБЪЕКТ №2',W-90,H-150,'700 34px M',INK,'right');grain(18)};
+// A13 million + БАКСОВ stamp
+F.A13=()=>{base(16,'ФУНКЦИЯ 09 — ВНЕШНИЙ ВИД');mul();const R=rng(4);
+ for(let i=0;i<26;i++){g.save();g.translate(R()*W,R()*H);g.rotate(R()*TAU);g.fillStyle=BLUE;g.fillRect(-70,-34,140,68);src();g.fillStyle=PAPER;g.fillRect(-58,-24,116,48);mul();txt('$',0,20,'700 54px O',BLUE,'center');g.restore()}
+ txt('ТЫ ВЫГЛЯДИШЬ НА',W/2,300,'700 150px O',INK,'center');
+ g.font='700 360px O';const digs='1 000 000';let x=W/2-g.measureText(digs).width/2;for(const ch of digs){g.fillStyle=INK;g.fillText(ch,x,700);x+=g.measureText(ch).width}
+ g.fillStyle=INK;g.fillRect(200,730,W-400,12);
+ g.save();g.translate(W/2+80,880);g.rotate(-.1);g.strokeStyle=RED;g.lineWidth=18;rr(-420,-130,840,190,20);g.stroke();txt('БАКСОВ',0,40,'150px D',RED,'center');g.restore();grain(19)};
+// A14 finale podium
+F.A14=()=>{base(17,'ИТОГ');mul();const by=H-150;
+ [[180,280,BLUE,'2'],[480,330,RED,'1'],[780,200,INK,'3']].forEach(([x,h,c,n])=>{g.fillStyle=c;g.fillRect(x,by-h,280,h);src();txt(n,x+140,by-h/2+60,'700 170px O',PAPER,'center');mul()});
+ // mascot on 1
+ src();const mx=550,my=by-330;g.fillStyle=CREAM;rr(mx,my-420,140,420,70);g.fill();g.strokeStyle=INK;g.lineWidth=10;g.stroke();g.fillStyle=RED;g.fillRect(mx+5,my-370,130,30);g.fillStyle=INK;rr(mx-20,my-320,180,56,26);g.fill();g.fillStyle=PAPER;g.beginPath();g.arc(mx+45,my-292,16,0,TAU);g.arc(mx+100,my-292,16,0,TAU);g.fill();
+ g.fillStyle=RED;g.beginPath();g.moveTo(mx-10,my-430);g.lineTo(mx+10,my-520);g.lineTo(mx+45,my-460);g.lineTo(mx+70,my-540);g.lineTo(mx+95,my-460);g.lineTo(mx+130,my-520);g.lineTo(mx+150,my-430);g.closePath();g.fill();
+ mul();txt('БУДЕШЬ В ШКОЛЕ',W-90,300,'700 150px O',INK,'right');txt('ЛУЧШЕ',W-90,560,'700 230px O',INK,'right');txt('ВСЕХ',W-90,840,'700 300px O',RED,'right');grain(20)};
+// A15 shred transition (blinds of strips falling)
+F.A15=()=>{g.fillStyle='#1d1a17';g.fillRect(0,0,W,H);
+ g.save();g.translate(W/2,H/2);g.scale(.86,.86);g.rotate(-.03);g.translate(-W/2,-H/2);g.filter='blur(5px)';base(9,'ФУНКЦИЯ 06В');mul();g.fillStyle=RED;g.fillRect(200,-300,300,H+600);g.fillStyle=INK;g.fillRect(1300,-300,220,H+600);txt('СОСИ',W/2,700,'700 380px O',INK,'center');g.restore();g.filter='none';
+ const N=14,sw=(W+800)/N;for(let i=0;i<N;i++){const q=Math.max(0,i-4);const drop=q*q*16+(i%2)*q*12;const x0=-400+i*sw;g.save();g.translate(0,drop);g.rotate((i%2?1:-1)*drop*.00025);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x0+14,-300+22,sw-6,H+600);g.beginPath();g.rect(x0,-300,sw-6,H+600);g.clip();F.A8body();g.restore()}
+ grain(21)};
 
 window.draw=async k=>{const T='АБВЁЩ abc 123 ₽';for(const f of ['700 40px O','400 40px O','700 40px M','40px D','40px P'])await document.fonts.load(f,T);await document.fonts.ready;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);F[k]();return 1};
 </script></body></html>
