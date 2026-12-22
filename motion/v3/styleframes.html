@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Keynote style frames</title>
+<style>
+@font-face{font-family:I;font-weight:300;src:url(../fonts/inter-cyrillic-300-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:I;font-weight:300;src:url(../fonts/inter-latin-300-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2212}
+@font-face{font-family:I;font-weight:400;src:url(../fonts/inter-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:I;font-weight:400;src:url(../fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2212}
+@font-face{font-family:I;font-weight:600;src:url(../fonts/inter-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:I;font-weight:600;src:url(../fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2212}
+@font-face{font-family:I;font-weight:700;src:url(../fonts/inter-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:I;font-weight:700;src:url(../fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2212}
+@font-face{font-family:I;font-weight:800;src:url(../fonts/inter-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:I;font-weight:800;src:url(../fonts/inter-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20BD,U+2212}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib.js"></script>
+<script>
+'use strict';
+const g=X;
+const GR=['#ff7ab6','#b86bff','#5b8cff'];const GRAY='#86868b',PINK='#ff5e9c';
+// keynote look for the product
+const LOOK={clean:1,shadow:false,sockCol:'#f6f5f8',stripeA:'#ff5e9c',stripeB:'#f6f5f8',opening:'#7d7888',strapCol:'#ff5e9c',
+ soleDark:l=>`hsl(230,6%,${9+l*12}%)`,soleMid:l=>`hsl(230,5%,${58+l*22}%)`,bed:['#3a3a40','#24242a']};
+function tx(s,x,y,size,w=600,fill='#f5f5f7',al='left',track=-.02){g.save();g.font=`${w} ${size}px I`;g.letterSpacing=(track*size)+'px';g.textAlign=al;g.textBaseline='alphabetic';
+ if(Array.isArray(fill)){const m=g.measureText(s).width;const x0=al==='center'?x-m/2:al==='right'?x-m:x;const gr=g.createLinearGradient(x0,y-size,x0+m,y);fill.forEach((c,i)=>gr.addColorStop(i/(fill.length-1),c));g.fillStyle=gr}else g.fillStyle=fill;g.fillText(s,x,y);g.restore()}
+function stage(cx=W/2,cy=H*.78,r=900,a=.16){g.fillStyle='#000';g.fillRect(0,0,W,H);const sp=g.createRadialGradient(cx,cy-380,0,cx,cy-200,r);sp.addColorStop(0,`rgba(255,255,255,${a})`);sp.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sp;g.fillRect(0,0,W,H);
+ const fl=g.createRadialGradient(cx,cy,0,cx,cy,r*.7);fl.addColorStop(0,'rgba(255,255,255,.09)');fl.addColorStop(1,'rgba(255,255,255,0)');g.save();g.translate(cx,cy);g.scale(1,.18);g.translate(-cx,-cy);g.fillStyle=fl;g.beginPath();g.arc(cx,cy,r*.7,0,TAU);g.fill();g.restore()}
+// draw something with a floor reflection about floorY
+function reflect(floorY,fn,alpha=.22){const L=LY[1],l=L.getContext('2d');l.setTransform(1,0,0,1,0,0);l.clearRect(0,0,W,H);fn(l);
+ const T=LY[2],t=T.getContext('2d');t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);t.save();t.translate(0,2*floorY);t.scale(1,-1);t.drawImage(L,0,0);t.restore();
+ t.globalCompositeOperation='destination-in';const gr=t.createLinearGradient(0,floorY,0,floorY+320);gr.addColorStop(0,`rgba(0,0,0,${alpha})`);gr.addColorStop(1,'rgba(0,0,0,0)');t.fillStyle=gr;t.fillRect(0,0,W,H);t.globalCompositeOperation='source-over';
+ g.drawImage(T,0,0);g.drawImage(L,0,0)}
+function rim(x,y,r,col){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.save();g.globalCompositeOperation='screen';g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore()}
+function hero(cam,M,o={}){const f=cam.proj(M.x,M.y,M.z);reflect(f.y,l=>product(l,cam,M,{...LOOK,...o}))}
+const F={};
+// K1 hero title
+F.K1=()=>{stage(W/2,H*.86,1000,.2);const cam=Orbit(0,1.0,0,9.2,-1.25,.2,0,1400,0,250);rim(W/2,H*.62,700,'rgba(184,107,255,.22)');
+ hero(cam,{x:0,y:0,z:0,ry:-1.45,sc:1.15});tx('НоскоСандал Pro',W/2,250,132,700,'#f5f5f7','center');tx('Носки. Переосмыслены.',W/2,330,46,400,GR,'center',0)};
+// K2 product callouts
+F.K2=()=>{stage(W*.36,H*.86,900,.18);const cam=Orbit(0,1.0,0,8.4,-1.2,.24,0,1400,-300,330);const A={};
+ const f=cam.proj(0,0,0);reflect(f.y,l=>product(l,cam,{x:0,y:0,z:0,ry:-1.45,sc:1.15},{...LOOK,anchors:A}));
+ const call=(p,tx2,ty,a,b)=>{g.strokeStyle='rgba(245,245,247,.6)';g.lineWidth=1.6;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(tx2,ty);g.lineTo(tx2+(tx2>p.x?60:-60),ty);g.stroke();g.fillStyle='#f5f5f7';g.beginPath();g.arc(p.x,p.y,6,0,TAU);g.fill();
+  const al=tx2>p.x?'left':'right',x2=tx2+(tx2>p.x?76:-76);tx(a,x2,ty+8,30,600,'#f5f5f7',al,0);tx(b,x2,ty+46,24,400,GRAY,al,0)};
+ call(A.sock,1180,380,'Носок','100% хлопок, двойная вязка');call(A.pom,1180,560,'Розовые сенсоры','×2, мягкий силикон');call(A.sole,1180,760,'Аэроподошва','на 40% легче воздуха*');
+ tx('Сандали.',120,150,40,600,PINK,'left',0);tx('С носками. С розовыми сосками.',120,250,84,700,GR);tx('* по ощущениям',1256,1000,22,400,GRAY,'left',0)};
+// K3 time
+F.K3=()=>{g.fillStyle='#000';g.fillRect(0,0,W,H);const cx=W*.64,cy=H*.5,R=330;rim(cx,cy,R*2.2,'rgba(255,94,156,.35)');
+ const gr=g.createRadialGradient(cx-R*.35,cy-R*.4,R*.05,cx,cy,R);gr.addColorStop(0,'#ffd6e8');gr.addColorStop(.5,'#ff5e9c');gr.addColorStop(1,'#6a0f3c');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,TAU);g.fill();
+ g.fillStyle='rgba(0,0,0,.78)';g.beginPath();g.arc(cx,cy,R*.78,0,TAU);g.fill();
+ for(let i=0;i<60;i++){const a=i/60*TAU;g.strokeStyle=i%5?'rgba(255,255,255,.35)':'#fff';g.lineWidth=i%5?2:4;const r0=R*.7,r1=R*(i%5?.74:.76);g.beginPath();g.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);g.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);g.stroke()}
+ tx('21:43',cx,cy+30,120,300,'#fff','center',-.01);tx('ПН, 22 ДЕК',cx,cy-90,26,600,PINK,'center',.08);
+ g.strokeStyle=PINK;g.lineWidth=10;g.lineCap='round';g.beginPath();g.arc(cx,cy,R*.62,-PI/2,-PI/2+TAU*.72);g.stroke();
+ g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(cx-R*.42,cy-R*.62,R*.22,R*.08,-.5,0,TAU);g.fill();
+ tx('А ещё соски',140,420,88,700,'#f5f5f7');tx('могут показывать',140,520,88,700,'#f5f5f7');tx('время.',140,640,120,800,GR);tx('Всегда под рукой. Точнее, под ногой.',140,730,34,400,GRAY,'left',0)};
+// K4 camera spec
+F.K4=()=>{g.fillStyle='#000';g.fillRect(0,0,W,H);const cx=W*.3,cy=H*.52,R=260;
+ for(let k=0;k<4;k++){g.strokeStyle=`rgba(255,255,255,${.06+k*.04})`;g.lineWidth=2;g.beginPath();g.arc(cx,cy,R+60+k*40,0,TAU);g.stroke()}
+ const ring=g.createLinearGradient(cx-R,cy-R,cx+R,cy+R);ring.addColorStop(0,'#5a5a62');ring.addColorStop(.5,'#1a1a1e');ring.addColorStop(1,'#8a8a92');g.fillStyle=ring;g.beginPath();g.arc(cx,cy,R,0,TAU);g.fill();
+ const gl=g.createRadialGradient(cx-R*.2,cy-R*.25,0,cx,cy,R*.8);gl.addColorStop(0,'#3b4cff');gl.addColorStop(.4,'#16163a');gl.addColorStop(1,'#020208');g.fillStyle=gl;g.beginPath();g.arc(cx,cy,R*.8,0,TAU);g.fill();
+ g.fillStyle='rgba(255,94,156,.55)';g.beginPath();g.arc(cx+R*.18,cy+R*.2,R*.16,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(cx-R*.3,cy-R*.35,R*.18,R*.07,-.6,0,TAU);g.fill();
+ tx('Smart-камера.',W*.56,330,44,600,GRAY,'left',0);tx('100',W*.55,640,330,800,GR,'left',-.04);tx('пикселей.',W*.56,760,92,700,'#f5f5f7');tx('Каждый — на своём месте.',W*.56,830,34,400,GRAY,'left',0)};
+// K5 comparison
+F.K5=()=>{g.fillStyle='#000';g.fillRect(0,0,W,H);tx('Чувак, это круче.',W/2,230,96,700,'#f5f5f7','center');tx('Сравнение крутости, условные единицы',W/2,300,30,400,GRAY,'center',0);
+ const bx=360,bw=1200;const bar=(y,v,col,label,val)=>{tx(label,bx,y-22,30,600,'#f5f5f7','left',0);g.fillStyle='#1d1d1f';rr(bx,y,bw,64,32);g.fill();
+  if(Array.isArray(col)){const gr=g.createLinearGradient(bx,0,bx+bw*v,0);col.forEach((c,i)=>gr.addColorStop(i/(col.length-1),c));g.fillStyle=gr}else g.fillStyle=col;rr(bx,y,Math.max(64,bw*v),64,32);g.fill();tx(val,bx+bw+30,y+48,44,700,Array.isArray(col)?'#f5f5f7':GRAY,'left',0)};
+ bar(470,1,GR,'НоскоСандал Pro','9999');bar(650,.04,'#48484a','Steam Deck','4');
+ tx('В 2500 раз круче, чем у Гейба.',W/2,900,44,600,GR,'center',0)};
+function rr(x,y,w,h,r){rrect(g,x,y,w,h,Math.min(r,w/2,h/2))}
+// K6 colors + price
+F.K6=()=>{stage(W/2,H*.7,1100,.14);tx('Пять цветов.',W/2,200,96,700,'#f5f5f7','center');tx('Ни один не по карману.',W/2,270,40,400,GRAY,'center',0);
+ const cols=[['#ff5e9c','#b86bff'],['#5b8cff','#5be0ff'],['#ffd23d','#ff8a3d'],['#3ddc84','#c6ff3d'],['#f5f5f7','#86868b']];
+ cols.forEach(([a,b],i)=>{const cam=Orbit(0,.9,0,11,-1.25,.25,0,1400,(i-2)*340,170);const f=cam.proj(0,0,0);reflect(f.y,l=>product(l,cam,{x:0,y:0,z:0,ry:-1.5,sc:.66},{...LOOK,strapCol:a,stripeA:a,stripeB:'#f6f5f8'}),.18);
+  g.fillStyle=a;g.beginPath();g.arc(W/2+(i-2)*340,860,14,0,TAU);g.fill();if(i===0){g.strokeStyle='#f5f5f7';g.lineWidth=2;g.beginPath();g.arc(W/2+(i-2)*340,860,22,0,TAU);g.stroke()}});
+ tx('от 9 999 ₽',W/2,975,52,600,'#f5f5f7','center',0);tx('Не хватает? Сосать-то соси.',W/2,1030,26,400,GRAY,'center',0)};
+// K7 testimonial
+F.K7=()=>{stage(W*.32,H*.9,800,.22);const cam=Orbit(0,2.0,0,8.5,-1.35,.08,0,1400,-420,40);const f=cam.proj(0,0,0);
+ reflect(f.y,l=>mascot(l,cam,{x:0,y:0,z:0,ry:-1.57,sc:1.15},{...LOOK,t:.4,mouth:.35,smile:1,brow:[.3,.3],look:[.3,0]}),.2);
+ tx('«',940,380,200,700,PINK,'left',0);tx('Я пользуюсь.',1000,420,96,700,'#f5f5f7');tx('И это не г@вно.',1000,530,96,700,GR);tx('Я ща докажу.',1000,640,96,700,'#f5f5f7');
+ tx('— Носок, довольный пользователь',1000,740,34,400,GRAY,'left',0)};
+// K8 one more thing
+F.K8=()=>{g.fillStyle='#000';g.fillRect(0,0,W,H);tx('И ещё кое-что…',W/2,H/2+20,88,600,'#f5f5f7','center');tx('Будешь в школе лучше всех.',W/2,H/2+110,40,400,GR,'center',0)};
+window.draw=async k=>{const T='АБВЁЩ abc 123 ₽ —«»…';for(const w of [300,400,600,700,800])await document.fonts.load(`${w} 40px I`,T);await document.fonts.ready;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,W,H);F[k]();
+ const R=rng(7);g.globalAlpha=.025;for(let i=0;i<4000;i++){g.fillStyle=R()<.5?'#000':'#fff';g.fillRect(R()*W,R()*H,2,2)}g.globalAlpha=1;return 1};
+</script></body></html>
