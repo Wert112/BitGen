@@ -112,12 +112,38 @@ function sockSpine(){const pts=[];const N=74;for(let i=0;i<=N;i++){const s=i/N;l
  else{const u=(s-.55)/.45;const a=u*PI/2;x=-1.0-Math.sin(a)*.18-u*.02;y=SOLE_T+.32+lerp(0,2.25,E.sine(u)*.4+u*.6);r=lerp(.38,.36,u)+(u>.92?(u-.92)*1.2:0)}
  pts.push({x,y,z:0,r,s})}return pts}
 const SPINE=sockSpine();
+// clean product: foot-only spine (toe → heel bulge), leg drawn as a real cylinder with a cuff
+const LEG={x:-1.02,y0:SOLE_T+.3,y1:SOLE_T+1.85,r:.34,cuff:.345};
+function footSpine(){const pts=[];const N=46;for(let i=0;i<=N;i++){const u=i/N;const x=lerp(1.28,-1.22,u);
+ const r=u<.14?lerp(.16,.31,E.sine(u/.14)):u<.8?lerp(.31,.33,(u-.14)/.66):lerp(.33,.36,(u-.8)/.2);pts.push({x,y:SOLE_T+.1+r*.62+(u>.8?(u-.8)*.25:0),z:0,r,s:u*.5})}return pts}
+const FOOT=footSpine();
+function hull(P){P=P.slice().sort((a,b)=>a.x-b.x||a.y-b.y);const cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);const lo=[],up=[];
+ for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+ up.pop();lo.pop();return lo.concat(up)}
 /* draw product. M: model transform {x,y,z,ry,rx,sc}; o: style {ink, pom, lens, clock, sockCol, strapCol, glow, spin} */
+function cleanLeg(g,T,o,sc,cam){const L=LEG,N=40;
+ const ring=(y,r)=>{const a=[];for(let k=0;k<N;k++){const th=k/N*TAU;const p=T(L.x+Math.cos(th)*r,y,Math.sin(th)*r);if(!p)return null;a.push(p)}return a};
+ const band=(y0,y1,r0,r1,fill)=>{const A=ring(y0,r0),B=ring(y1,r1);if(!A||!B)return null;const H=hull(A.concat(B));
+  let mn=H[0],mx=H[0];for(const p of H){if(p.x<mn.x)mn=p;if(p.x>mx.x)mx=p}const gr=g.createLinearGradient(mn.x,0,mx.x,0);
+  gr.addColorStop(0,shade(fill,-.3));gr.addColorStop(.3,fill);gr.addColorStop(.55,'#ffffff');gr.addColorStop(.85,shade(fill,-.18));gr.addColorStop(1,shade(fill,-.4));
+  g.fillStyle=gr;poly(g,H);g.fill();return B};
+ const sock=o.sockCol||'#f6f5f8',cuffY=L.y1-.42;
+ const yA=L.y0+.5;band(L.y0,yA,.37,.3,sock);band(yA,cuffY,.3,.325,sock);
+ // knit ribs: front half arcs
+ if(0)for(let k=1;k<12;k++){const y=lerp(L.y0+.1,cuffY,k/12);const A=ring(y,L.r);if(!A)continue;g.beginPath();let on=0;const c=T(L.x,y,0);A.forEach(p=>{if(p.z<c.z){on?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y);on=1}else on=0});g.stroke()}
+ // cuff: ribbed elastic with a colour stripe
+ band(cuffY,cuffY+.1,L.cuff,L.cuff,o.stripeA||'#ff5e9c');
+ band(cuffY+.1,L.y1,L.cuff,L.cuff,sock);
+ g.strokeStyle='rgba(70,65,90,.16)';g.lineWidth=1.6;for(let k=0;k<16;k++){const th=k/16*TAU;const a=T(L.x+Math.cos(th)*L.cuff,cuffY+.14,Math.sin(th)*L.cuff),b=T(L.x+Math.cos(th)*L.cuff,L.y1-.02,Math.sin(th)*L.cuff),c=T(L.x,cuffY,0);if(a&&b&&a.z<c.z){g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}
+ // opening
+ const top=ring(L.y1,L.cuff),inn=ring(L.y1,L.cuff*.8);if(top&&inn){g.fillStyle='#e9e7ee';poly(g,top);g.fill();
+  let mn=1e9,mx=-1e9;inn.forEach(p=>{mn=Math.min(mn,p.y);mx=Math.max(mx,p.y)});const gi=g.createLinearGradient(0,mn,0,mx);gi.addColorStop(0,'#2a2930');gi.addColorStop(1,'#8d8a96');g.fillStyle=gi;poly(g,inn);g.fill()}}
 function product(g,cam,M,o={}){
  const cy=Math.cos(M.ry||0),sy=Math.sin(M.ry||0),cx=Math.cos(M.rx||0),sx=Math.sin(M.rx||0),sc=M.sc||1,rz=M.rz||0,czr=Math.cos(rz),szr=Math.sin(rz);
  const T=(x,y,z)=>{x*=sc;y*=sc;z*=sc;let x1=x*czr-y*szr,y1=x*szr+y*czr;x=x1;y=y1;let x2=x*cy+z*sy,z2=-x*sy+z*cy;let y3=y*cx-z2*sx,z3=y*sx+z2*cx;return cam.proj(x2+M.x,y3+M.y,z3+M.z)};
  const ink=o.ink||0,inkC='#1b1030';const lw=s=>Math.max(1,s*.012);
- const bot=OUT.map(([x,z])=>T(x,0,z)),mid=OUT.map(([x,z])=>T(x,.1,z)),top=OUT.map(([x,z])=>T(x,SOLE_T,z));
+ const kx=o.clean?1.06:1,kz=o.clean?1.3:1;const bot=OUT.map(([x,z])=>T(x*kx,0,z*kz)),mid=OUT.map(([x,z])=>T(x*kx,o.clean?.09:.1,z*kz)),top=OUT.map(([x,z])=>T(x*kx,SOLE_T,z*kz));
  if(bot.some(p=>!p)||top.some(p=>!p))return;
  const avgS=top.reduce((a,p)=>a+p.s,0)/top.length;
  // shadow
@@ -138,39 +164,40 @@ function product(g,cam,M,o={}){
   else{g.lineWidth=lw(avgS)*.8;g.strokeStyle='rgba(27,16,48,.5)';poly(g,mid);g.stroke()}}
  // sock circles (sorted)
  const sockC=o.sockCol||'#fbf7ff';
- const sp=SPINE.map(q=>{const p=T(q.x,q.y,q.z);return p&&{p,r:q.r*p.s*sc,s:q.s}}).filter(Boolean);
+ const sp=(o.clean?FOOT:SPINE).map(q=>{const p=T(q.x,q.y,q.z);return p&&{p,r:q.r*p.s*sc,s:q.s}}).filter(Boolean);
  // straps geometry
- const strap=(xs,tilt=0)=>{const pts=[];const w=.52;for(let k=0;k<=28;k++){const z=lerp(-w,w,k/28);const rr=.4;const yc=SOLE_T+.24;let y=Math.abs(z)<rr?yc+Math.sqrt(rr*rr-z*z)*.95+.02:lerp(yc,SOLE_T,(Math.abs(z)-rr)/(w-rr));pts.push(T(xs+z*tilt,y,z))}return pts};
+ const strap=(xs,tilt=0)=>{const pts=[];const w=o.clean?.6:.52;for(let k=0;k<=28;k++){const z=lerp(-w,w,k/28);const rr=o.clean?.37:.4;const yc=o.clean?SOLE_T+.3:SOLE_T+.24;let y=Math.abs(z)<rr?yc+Math.sqrt(rr*rr-z*z)*.95+.02:lerp(yc,SOLE_T,(Math.abs(z)-rr)/(w-rr));pts.push(T(xs+z*tilt,y,z))}return pts};
  const S1=strap(.62,.35),S2=strap(-.15,-.35);
  const heel=[];for(let k=0;k<=36;k++){const a=k/36*TAU;heel.push({q:T(-1.12+Math.cos(a)*.44,SOLE_T+.55,Math.sin(a)*.44),a})}
  const drawStrap=(pts)=>{if(pts.some(p=>!p))return;const s=pts[14].s;g.lineCap='round';g.lineJoin='round';
   g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));if(!o.clean){g.strokeStyle=inkC;g.lineWidth=s*.2;g.stroke()}
-  g.strokeStyle=ink?'#fff':(o.strapCol||P.vio);g.lineWidth=s*.16;g.stroke();
+  if(o.clean){g.lineCap='butt';g.strokeStyle=shade(o.strapCol||P.vio,-.35);g.lineWidth=s*.34;g.stroke();g.strokeStyle=o.strapCol||P.vio;g.lineWidth=s*.28;g.stroke();g.lineCap='round'}else{g.strokeStyle=ink?'#fff':(o.strapCol||P.vio);g.lineWidth=s*.16;g.stroke();}
   if(!ink){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=s*.04;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y-s*.03):g.moveTo(p.x,p.y-s*.03));g.stroke()}};
  // heel strap back half (behind sock)
  const heelHalf=(front)=>{const hz=heel.filter(Boolean);g.lineCap='round';for(let pass=0;pass<2;pass++){g.beginPath();let on=false;for(const h of heel){if(!h.q){on=false;continue}const legC=T(-1.12,SOLE_T+.55,0);const isFront=h.q.z<legC.z;if(isFront!==front){on=false;continue}
-   if(!on){g.moveTo(h.q.x,h.q.y);on=true}else g.lineTo(h.q.x,h.q.y)}const s=heel[0].q?heel[0].q.s:avgS;if(!pass&&o.clean)continue;g.strokeStyle=pass?(ink?'#fff':(o.strapCol||P.vio)):inkC;g.lineWidth=s*(pass?.13:.17);g.stroke()}};
+   if(!on){g.moveTo(h.q.x,h.q.y);on=true}else g.lineTo(h.q.x,h.q.y)}const s=heel[0].q?heel[0].q.s:avgS;if(!pass&&o.clean)continue;g.strokeStyle=pass?(ink?'#fff':(o.strapCol||P.vio)):inkC;g.lineWidth=s*(pass?(o.clean?.2:.13):.17);g.stroke()}};
  heelHalf(false);
  // sock: outline pass then fill pass, painter-ordered
  const ord=[...sp].sort((a,b)=>b.p.z-a.p.z);
  if(!o.clean){g.fillStyle=inkC;for(const c of ord){g.beginPath();g.arc(c.p.x,c.p.y,c.r+lw(c.p.s)*1.6,0,TAU);g.fill()}}
- for(const c of ord){let col=sockC;if(c.s>.86){const b=Math.floor((c.s-.86)/.035);col=b%2?(o.stripeA||P.pink):(o.stripeB||P.vio)}
+ if(o.clean){cleanLeg(g,T,o,sc,cam);const ys=sp.map(c=>c.p.y-c.r),ye=sp.map(c=>c.p.y+c.r);const y0=Math.min(...ys),y1=Math.max(...ye);const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,sockC);gr.addColorStop(.8,shade(sockC,-.3));gr.addColorStop(1,shade(sockC,-.45));g.fillStyle=gr;g.beginPath();for(const c of sp){g.moveTo(c.p.x+c.r,c.p.y);g.arc(c.p.x,c.p.y,c.r,0,TAU)}g.fill();const tp=sp.map(c=>({x:c.p.x,y:c.p.y-c.r*.72}));g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=Math.max(2,sp[10].r*.12);g.lineCap='round';g.beginPath();tp.slice(4,-4).forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke()}
+ for(const c of (o.clean?[]:ord)){let col=sockC;if(c.s>.86){const b=Math.floor((c.s-.86)/.035);col=b%2?(o.stripeA||P.pink):(o.stripeB||P.vio)}
   if(ink){g.fillStyle='#fff'}else{const gr=g.createRadialGradient(c.p.x-c.r*.4,c.p.y-c.r*.5,c.r*.1,c.p.x,c.p.y,c.r*1.05);if(o.clean){gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,col);gr.addColorStop(.85,shade(col,-.28));gr.addColorStop(1,shade(col,-.12))}else{gr.addColorStop(0,'#fff');gr.addColorStop(.55,col);gr.addColorStop(1,shade(col.startsWith('#')?col:'#e9e2f5',-.22))}g.fillStyle=gr}
   g.beginPath();g.arc(c.p.x,c.p.y,c.r,0,TAU);g.fill()}
  // knit ribs on leg
- if(!ink){g.strokeStyle='rgba(120,90,160,.18)';g.lineWidth=Math.max(1,avgS*.006);for(const c of sp){if(c.s>.6&&c.s<.86&&Math.round(c.s*74)%2===0){g.beginPath();g.arc(c.p.x,c.p.y,c.r*.92,PI*.15,PI*.85);g.stroke()}}}
+ if(!ink&&!o.clean){g.strokeStyle='rgba(120,90,160,.18)';g.lineWidth=Math.max(1,avgS*.006);for(const c of sp){if(c.s>.6&&c.s<.86&&Math.round(c.s*74)%2===0){g.beginPath();g.arc(c.p.x,c.p.y,c.r*.92,PI*.15,PI*.85);g.stroke()}}}
  // top opening of sock
- const topc=sp[sp.length-1];if(topc&&!o.closed){const ex=topc.r*.82,ey=topc.r*.32*Math.abs(Math.sin((M.rx||0)+.35))+topc.r*.12,ox=topc.p.x,oy=topc.p.y-topc.r*.05;if(o.clean){const gi=g.createLinearGradient(0,oy-ey,0,oy+ey);gi.addColorStop(0,'#1c1b20');gi.addColorStop(.7,'#55525c');gi.addColorStop(1,'#a19dab');g.fillStyle=gi;g.beginPath();g.ellipse(ox,oy,ex,ey,0,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=Math.max(1.5,topc.r*.05);g.beginPath();g.ellipse(ox,oy,ex,ey,0,PI*.05,PI*.95);g.stroke()}else{g.fillStyle=ink?'#eee':(o.opening||'#3a2160');g.beginPath();g.ellipse(ox,oy,ex,ey,0,0,TAU);g.fill()}}
+ const topc=sp[sp.length-1];if(topc&&!o.closed&&!o.clean){const ex=topc.r*.82,ey=topc.r*.32*Math.abs(Math.sin((M.rx||0)+.35))+topc.r*.12,ox=topc.p.x,oy=topc.p.y-topc.r*.05;if(o.clean){const gi=g.createLinearGradient(0,oy-ey,0,oy+ey);gi.addColorStop(0,'#1c1b20');gi.addColorStop(.7,'#55525c');gi.addColorStop(1,'#a19dab');g.fillStyle=gi;g.beginPath();g.ellipse(ox,oy,ex,ey,0,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=Math.max(1.5,topc.r*.05);g.beginPath();g.ellipse(ox,oy,ex,ey,0,PI*.05,PI*.95);g.stroke()}else{g.fillStyle=ink?'#eee':(o.opening||'#3a2160');g.beginPath();g.ellipse(ox,oy,ex,ey,0,0,TAU);g.fill()}}
  drawStrap(S2);drawStrap(S1);heelHalf(true);
  // pompoms
- if(o.anchors&&!o.pomOut)o.pomOut=[];const pom=o.pom??1;if(pom>0){[[.62,.18],[-.15,-.18]].forEach(([xs,zz],k)=>{const z=zz*(k?1:1);const rr=.4,yc=SOLE_T+.24;const y=yc+Math.sqrt(rr*rr-z*z)*.95+.13;const p=T(xs+z*(k?-.35:.35),y,z);if(!p)return;
+ if(o.anchors&&!o.pomOut)o.pomOut=[];const pom=o.pom??1;if(pom>0){[[.62,.18],[-.15,-.18]].forEach(([xs,zz],k)=>{const z=zz*(k?1:1);const rr=.4,yc=SOLE_T+.24;const y=o.clean?SOLE_T+.3+Math.sqrt(.37*.37-z*z)*.95+.1:yc+Math.sqrt(rr*rr-z*z)*.95+.13;const p=T(xs+z*(k?-.35:.35),y,z);if(!p)return;
   const R=.15*p.s*sc*pom*(o.pomScale?o.pomScale[k]:1);const jig=o.jiggle||0;
   if(!o.clean){g.fillStyle=inkC;g.beginPath();g.arc(p.x,p.y,R+lw(p.s)*1.5,0,TAU);g.fill()}
   if(ink){g.fillStyle=P.pink;g.beginPath();g.arc(p.x,p.y,R,0,TAU);g.fill()}else sphere(g,p.x,p.y+jig*R,R,'#ffd0ea',P.hot,.6);
   if(o.pomOut)o.pomOut[k]={x:p.x,y:p.y,r:R}})}
  // lens on strap 2 side
  if(o.lens){const p=T(-.15-.06,SOLE_T+.5,-.44);if(p){const R=.11*p.s*sc*o.lens;g.fillStyle=inkC;g.beginPath();g.arc(p.x,p.y,R*1.25,0,TAU);g.fill();sphere(g,p.x,p.y,R,'#9fe4ff','#173a66',.7);if(o.lensOut)o.lensOut.p={x:p.x,y:p.y,r:R}}}
- if(o.anchors){const a=o.anchors;const sc2=sp[Math.floor(sp.length*.8)];a.sockC=sc2&&sc2.p;a.sockR=sc2&&sc2.r;a.pomP=o.pomOut&&o.pomOut[0];a.soleP=T(1.15,SOLE_T*.45,0);a.sock=T(-1.1,SOLE_T+1.6,0);a.toe=T(1.2,SOLE_T+.3,0);a.sole=T(.4,.05,.5);a.pom=T(.62,SOLE_T+.8,.18);a.strap=T(-.15,SOLE_T+.6,.3)}
+ if(o.anchors){const a=o.anchors;const sc2=sp[Math.floor(sp.length*.8)];a.sockC=o.clean?T(LEG.x,lerp(LEG.y0,LEG.y1,.55),0):(sc2&&sc2.p);a.sockR=sc2&&sc2.r;a.pomP=o.pomOut&&o.pomOut[0];a.soleP=T(1.15,SOLE_T*.45,0);a.sock=T(-1.1,SOLE_T+1.6,0);a.toe=T(1.2,SOLE_T+.3,0);a.sole=T(.4,.05,.5);a.pom=T(.62,SOLE_T+.8,.18);a.strap=T(-.15,SOLE_T+.6,.3)}
 }
 
 // ================= MASCOT (sock hero in eye-mask) =================
@@ -178,8 +205,8 @@ function mascot(g,cam,M,o={}){ // stands on its own sandal; face params
  const t=o.t||0;const pb=pulse(t,7);const sc=(M.sc||1)*(1+pb*.04);M={...M,y:M.y+pb*.12*(M.sc||1)};
  product(g,cam,{x:M.x,y:M.y,z:M.z,ry:M.ry,rx:0,sc},{pom:1,shadow:true,jiggle:(o.jiggle||0)+Math.sin(t*14)*pb*.6,sockCol:'#fbf7ff',closed:1,...(o.clean?{clean:1,sockCol:o.sockCol,shadow:false,soleDark:o.soleDark,soleMid:o.soleMid,bed:o.bed,strapCol:o.strapCol,stripeA:o.stripeA,stripeB:o.stripeB}:{})});
  // face located on leg upper part
- const fy=M.y+(SOLE_T+1.95)*sc,fx=M.x+(-1.15)*sc*Math.cos(M.ry||0),fz=M.z-(-1.15)*sc*Math.sin(M.ry||0);
- const p=cam.proj(fx,fy,fz-.36*sc);if(!p)return;const s=p.s*sc,r=.36*s;
+ const fy=M.y+(SOLE_T+(o.clean?1.3:1.95))*sc,fx=M.x+(-1.15)*sc*Math.cos(M.ry||0),fz=M.z-(-1.15)*sc*Math.sin(M.ry||0);
+ const p=o.clean?cam.proj(M.x+LEG.x*sc*Math.cos(M.ry||0),fy,M.z-LEG.x*sc*Math.sin(M.ry||0)):cam.proj(fx,fy,fz-.36*sc);if(!p)return;const s=p.s*sc,r=(o.clean?.3:.36)*s;
  g.save();g.translate(p.x,p.y);g.rotate((o.tilt||0)+cam.roll);
  // mask band
  if(!o.clean){g.fillStyle='#120a1e';rrect(g,-r*1.12,-r*.42,r*2.24,r*.62,r*.3);g.fill();}
