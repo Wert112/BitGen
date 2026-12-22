@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>NoskoSandal 3D</title>
+<style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as S from './sandal.js';document.body.appendChild(S.renderer.domElement);
+window.render=S.renderView;window.exportGLB=S.exportGLB;window.ready=true;
+</script></body></html>
