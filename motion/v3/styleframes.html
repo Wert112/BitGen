@@ -81,6 +81,15 @@ F.K7=()=>{stage(W*.32,H*.9,800,.22);const cam=Orbit(0,1.6,0,8.5,-1.35,.2,0,1400,
  reflect(f.y,l=>mascot(l,cam,{x:.3,y:0,z:0,ry:-1.15,sc:1.5},{...LOOK,t:.4,mouth:.35,smile:1,brow:[.3,.3],look:[.3,0]}),.2,320,[f.x,f.s*2.6]);
  tx('“',1000,400,220,700,PINK,'left',0);tx('Я пользуюсь.',1000,480,96,700,'#f5f5f7');tx('И это не г@вно.',1000,590,96,700,GR);tx('Я ща докажу.',1000,700,96,700,'#f5f5f7');
  tx('— Носок, довольный пользователь',1000,800,34,400,GRAY,'left',0)};
+// product variants
+const VAR={
+ V1:{name:'A · Сапожок',sub:'высокая манжета, два ремня',o:{}},
+ V2:{name:'B · Классика',sub:'короткий носок, две липучки',o:{legH:1.0,cuffH:.3,strapW:1.7,straps:[[-.25,-.15],[.55,.15]],poms:[[.55,.2,.15],[-.25,-.2,-.15]]}},
+ V3:{name:'C · Слайды',sub:'один широкий ремень, спортивный носок',o:{legH:2.25,cuffH:.62,stripes:['#ff5e9c','#b86bff'],heel:false,strapW:2.6,straps:[[.35,0]],poms:[[.05,0,0],[.65,0,0]]}},
+ V4:{name:'D · Трекинг',sub:'графитовые ремни крест-накрест',o:{legH:1.45,cuffH:.36,soleMid:l=>`hsl(240,4%,${70+l*20}%)`,soleDark:l=>`hsl(240,5%,${20+l*14}%)`,strapCol:'#3a3a42',strapW:1.25,straps:[[-.25,0],[.35,.45],[.95,-.45]],poms:[[.35,0,.45],[.95,0,-.45]]}},
+};
+for(const k in VAR)F[k]=()=>{const V=VAR[k];stage(W/2,H*.8,1100,.18);rim(W/2,H*.6,700,'rgba(184,107,255,.18)');const cam=Orbit(0,1.0,0,9.2,-1.25,.42,0,1400,0,180);
+ hero(cam,{x:0,y:(V.o.soleDrop||0)*1.6,z:0,ry:-1.15,sc:1.6},V.o);tx(V.name,W/2,150,72,700,'#f5f5f7','center');tx(V.sub,W/2,215,34,400,GRAY,'center',0)};
 // K8 one more thing
 F.K8=()=>{g.fillStyle='#000';g.fillRect(0,0,W,H);tx('И ещё кое-что…',W/2,H/2+20,88,600,'#f5f5f7','center');tx('Будешь в школе лучше всех.',W/2,H/2+110,40,400,GR,'center',0)};
 window.draw=async k=>{const T='АБВЁЩ abc 123 ₽ —«»…“';for(const w of [300,400,600,700,800])await document.fonts.load(`${w} 40px I`,T);await document.fonts.ready;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,W,H);F[k]();
