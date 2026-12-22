@@ -5,7 +5,7 @@ import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import {GLTFExporter} from './vendor/GLTFExporter.js';
 
 const W=1920,H=1080;
-const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true,premultipliedAlpha:false});
 renderer.setSize(W,H);renderer.setPixelRatio(1);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -125,8 +125,9 @@ function setVariant(k){if(model){scene.remove(model);scene.remove(mirror)}model=
  floor.renderOrder=1;}
 
 function both(fn){if(model)fn(model);if(mirror)fn(mirror)}
-export function setPose({ry=0,x=0,z=0,y=0,s=1,pom=1,strap=null,variant='C'}={}){if(!model||model.name!=='NoskoSandal_'+variant)setVariant(variant);
- both(o=>{o.rotation.y=ry;o.position.x=x;o.position.z=z;o.scale.set(s,o===mirror?-s:s,s);o.position.y=o===mirror?-.002-y:y;o.children.forEach(c=>{if(c.name.startsWith('pompom')){c.scale.setScalar(pom)}})});
+export function setStage(m){const st=m!=='clear';floor.visible=st;if(mirror)mirror.visible=st;scene.background=st?new THREE.Color(0):null;renderer.setClearColor(0,st?1:0);shadowCatcher.material.opacity=st?.55:.4}
+export function setPose({ry=0,x=0,z=0,y=0,s=1,sq=1,rz=0,rx=0,pom=1,strap=null,variant='C'}={}){if(!model||model.name!=='NoskoSandal_'+variant)setVariant(variant);
+ const sx=s/Math.sqrt(sq);both(o=>{o.rotation.set(o===mirror?-rx:rx,ry,o===mirror?-rz:rz);o.position.x=x;o.position.z=z;o.scale.set(sx,(o===mirror?-1:1)*s*sq,sx);o.position.y=o===mirror?-.002-y:y;o.children.forEach(c=>{if(c.name.startsWith('pompom')){c.scale.setScalar(pom)}})});
  if(strap)model.getObjectByName('strap_0').material.color.set(strap)}
 export function shoot({az=-.75,el=.3,dist=10,target=[0,.95,0],fov=24,roll=0}={}){camera.fov=fov;camera.updateProjectionMatrix();const t=new THREE.Vector3(...target);
  camera.position.set(t.x+dist*Math.cos(el)*Math.sin(az),t.y+dist*Math.sin(el),t.z+dist*Math.cos(el)*Math.cos(az));camera.up.set(Math.sin(roll),Math.cos(roll),0);camera.lookAt(t)}
