@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const root='/home/user/BitGen/motion';const mime={'.html':'text/html','.js':'text/javascript','.woff2':'font/woff2','.ttf':'font/ttf','.m4a':'audio/mp4','.json':'application/json'};
+http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(8799,async()=>{
+ const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();await p.goto('http://localhost:8799/v4/anim.html');await p.waitForFunction('window.frame&&window.ready');
+ const res=await p.evaluate(()=>{window.NO3D=1;const out={};for(let t=0;t<271.2;t+=1/30){window.DBG=[];frame(t);for(const d of DBG){const k=d[0]+'|'+d[1];if(!out[k])out[k]=[+t.toFixed(2),d.slice(2)]}}return {out,miss:[...SEEN.call].filter(x=>!SEEN.ok.has(x))}});
+ console.log("MISS",JSON.stringify(res.miss));for(const [k,v] of Object.entries(res.out))console.log(v[0],k,JSON.stringify(v[1]));await b.close();process.exit(0)});
