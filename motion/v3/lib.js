@@ -1,6 +1,6 @@
 
 'use strict';
-const W=1920,H=1080,TOTAL=62.4;
+const W=1920,H=1080,TOTAL=271.26;
 const C=document.getElementById('c'),X=C.getContext('2d');
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, PI=Math.PI, TAU=PI*2;
 const E={lin:t=>t,oc:t=>1-(1-t)**3,ic:t=>t*t*t,ioc:t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,

@@ -133,6 +133,7 @@ export function shoot({az=-.75,el=.3,dist=10,target=[0,.95,0],fov=24,roll=0}={})
  camera.position.set(t.x+dist*Math.cos(el)*Math.sin(az),t.y+dist*Math.sin(el),t.z+dist*Math.cos(el)*Math.cos(az));camera.up.set(Math.sin(roll),Math.cos(roll),0);camera.lookAt(t)}
 export function draw(){renderer.render(scene,camera);return renderer.domElement}
 export function project(local){const v=new THREE.Vector3(...local);model.localToWorld(v);v.project(camera);return{x:(v.x+1)/2*W,y:(1-v.y)/2*H,z:v.z}}
+export function setWire(on){for(const k in M){if(M[k]&&'wireframe' in M[k])M[k].wireframe=on}}
 export const lights={key,rim,rim2,fill,glow};
 export {renderer,scene,camera,build,setVariant,VARIANTS,floor};
 export const renderView=({variant='C',az=-.75,el=.3,dist=10,ry=0,target=[0,.95,0],fov=24}={})=>{if(!model||model.name!=='NoskoSandal_'+variant)setVariant(variant);
