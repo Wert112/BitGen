@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Продаётся X5 93-го</title>
+<style>
+@font-face{font-family:U;font-weight:900;src:url(../fonts/unbounded-cyrillic-900-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:U;font-weight:900;src:url(../fonts/unbounded-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:U;font-weight:700;src:url(../fonts/unbounded-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:U;font-weight:700;src:url(../fonts/unbounded-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:O;font-weight:700;src:url(../fonts/oswald-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:O;font-weight:700;src:url(../fonts/oswald-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:I;font-weight:400;src:url(../fonts/inter-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:I;font-weight:400;src:url(../fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:I;font-weight:700;src:url(../fonts/inter-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:I;font-weight:700;src:url(../fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:I;font-weight:800;src:url(../fonts/inter-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:I;font-weight:800;src:url(../fonts/inter-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:M;font-weight:700;src:url(../fonts/jetbrains-mono-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+2116}
+@font-face{font-family:M;font-weight:700;src:url(../fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+body{margin:0;background:#000;color:#fff;font:14px sans-serif}canvas#c{display:block;width:100%;max-width:1920px}
+#ui{padding:8px;display:flex;gap:8px;align-items:center}#seek{flex:1}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="ui"><button id="play">▶︎</button><input id="seek" type="range" min="0" max="300" step="0.01" value="0"><span id="tc">0.00</span></div>
+<audio id="au" src="mix.m4a" preload="auto"></audio>
+<script type="importmap">{"imports":{"three":"../v4/vendor/three.module.js"}}</script>
+<script src="data.js"></script><script src="env.js"></script>
+<script type="module" src="main.js"></script>
+</body></html>
